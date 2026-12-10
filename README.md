@@ -2,7 +2,7 @@
 
 Predicting which telecom customers are likely to leave, explaining why, and turning the results into a retention action list.
 
-**Status:** Week 1 complete (cleaning + exploratory analysis). Week 2 (modelling) next.
+**Status:** Weeks 1–2 complete (cleaning, EDA, modelling, explainability). Week 3 (Power BI retention dashboard) in progress.
 
 ## Business problem
 
@@ -27,17 +27,46 @@ IBM Telco Customer Churn sample dataset: 7,043 customers, 21 columns covering de
 ![Churn by contract](reports/figures/02_churn_by_contract.png)
 ![Churn by tenure](reports/figures/03_churn_by_tenure.png)
 
+## Model results (Week 2)
+
+Four models compared with 5-fold stratified cross-validation, then evaluated on a held-out 20% test set (1,409 customers).
+
+| Model | CV ROC-AUC | Test ROC-AUC | Test PR-AUC | Test recall | Test precision |
+|---|---|---|---|---|---|
+| **XGBoost (selected)** | **0.847** | **0.845** | **0.663** | 0.791 | 0.524 |
+| Logistic regression | 0.846 | 0.842 | 0.632 | 0.783 | 0.504 |
+| Random forest | 0.844 | 0.841 | 0.652 | 0.773 | 0.536 |
+| Logistic regression + SMOTE | 0.844 | 0.839 | 0.626 | 0.794 | 0.498 |
+
+**Business impact (test set, stated assumptions: offer cost 50, 30% save rate, customer worth 12 months of charges):**
+
+| Strategy | Customers contacted | Net value |
+|---|---|---|
+| Contact everyone | 1,409 | 27,524 |
+| Model, default threshold 0.5 | 565 | 50,686 |
+| **Model, value-optimised threshold 0.34** | **721** | **52,769** |
+
+- Contacting the **top 20%** riskiest customers reaches **52%** of all churners (lift 2.6×).
+- At threshold 0.34 the model catches **89%** of churners.
+- Top SHAP drivers: month-to-month contract, short tenure, no online security, fiber optic, electronic check, no tech support, which matches the EDA.
+
+![Gains chart](reports/figures/10_gains_chart.png)
+![SHAP summary](reports/figures/11_shap_summary.png)
+
 ## Project structure
 
 ```
 ├── data/
 │   ├── raw/                 # original CSV
-│   └── processed/           # cleaned data for modelling
+│   └── processed/           # cleaned data + scored customer list
 ├── notebooks/
-│   └── 01_data_cleaning_and_eda.ipynb
+│   ├── 01_data_cleaning_and_eda.ipynb
+│   └── 02_modelling.ipynb
+├── models/                  # saved model (churn_model.joblib)
 ├── reports/figures/         # saved charts
 ├── src/
-│   └── data.py              # reusable loading, cleaning and feature code
+│   ├── data.py              # reusable loading, cleaning and feature code
+│   └── model.py             # feature lists and preprocessing
 ├── requirements.txt
 └── README.md
 ```
