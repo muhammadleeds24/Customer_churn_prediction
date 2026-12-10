@@ -2,7 +2,7 @@
 
 Predicting which telecom customers are likely to leave, explaining why, and turning the results into a retention action list.
 
-**Status:** Weeks 1–2 complete (cleaning, EDA, modelling, explainability). Week 3 (Power BI retention dashboard) in progress.
+**Status:** Complete. Cleaning and EDA, modelling and explainability, and an interactive Streamlit retention dashboard (plus a Power BI build guide).
 
 ## Business problem
 
@@ -53,17 +53,39 @@ Four models compared with 5-fold stratified cross-validation, then evaluated on 
 ![Gains chart](reports/figures/10_gains_chart.png)
 ![SHAP summary](reports/figures/11_shap_summary.png)
 
+## Retention dashboard (Week 3)
+
+An interactive Streamlit app for the retention team:
+- **Retention overview:** KPIs, risk bands, segment risk, and a filterable call list you can download
+- **Score a customer:** enter a customer's details to get a risk score, plus a SHAP chart showing *why*
+- **Model performance:** metrics, gains chart and global drivers
+
+```bash
+streamlit run app/streamlit_app.py
+```
+
+![Dashboard overview](reports/dashboard/dashboard_overview.png)
+![Score a customer](reports/dashboard/dashboard_score_customer.png)
+
+A step-by-step guide to building the same dashboard in **Power BI** (data model, DAX measures, page layout) is in [`docs/powerbi_dashboard_guide.md`](docs/powerbi_dashboard_guide.md).
+
 ## Project structure
 
 ```
+├── app/
+│   └── streamlit_app.py     # retention dashboard
 ├── data/
 │   ├── raw/                 # original CSV
 │   └── processed/           # cleaned data + scored customer list
+├── docs/
+│   └── powerbi_dashboard_guide.md
 ├── notebooks/
 │   ├── 01_data_cleaning_and_eda.ipynb
 │   └── 02_modelling.ipynb
 ├── models/                  # saved model (churn_model.joblib)
-├── reports/figures/         # saved charts
+├── reports/
+│   ├── figures/             # saved charts
+│   └── dashboard/           # dashboard screenshots
 ├── src/
 │   ├── data.py              # reusable loading, cleaning and feature code
 │   └── model.py             # feature lists and preprocessing
@@ -78,8 +100,9 @@ python -m venv .venv
 .venv\Scripts\activate        # Windows  (macOS/Linux: source .venv/bin/activate)
 pip install -r requirements.txt
 jupyter notebook notebooks/01_data_cleaning_and_eda.ipynb
+streamlit run app/streamlit_app.py
 ```
 
 ## Tools
 
-Python, pandas, Matplotlib, Seaborn, scikit-learn, XGBoost, SHAP, Jupyter, Power BI
+Python, pandas, Matplotlib, Seaborn, scikit-learn, XGBoost, SHAP, Streamlit, Plotly, Jupyter, Power BI
